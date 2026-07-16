@@ -17,11 +17,14 @@ function App() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
 
-  // Edit Feature
+  // 🌙 Dark Mode
+  const [darkMode, setDarkMode] = useState(false);
+
+  // ✏️ Edit
   const [editingItem, setEditingItem] = useState(null);
   const [editingIndex, setEditingIndex] = useState(null);
 
-  // Load from Local Storage
+  // Load items
   useEffect(() => {
     const savedItems = JSON.parse(localStorage.getItem("pantryItems"));
 
@@ -30,7 +33,7 @@ function App() {
     }
   }, []);
 
-  // Save to Local Storage
+  // Save items
   useEffect(() => {
     localStorage.setItem("pantryItems", JSON.stringify(items));
   }, [items]);
@@ -52,7 +55,7 @@ function App() {
     }
   };
 
-  // Start Editing
+  // Edit Item
   const handleEdit = (index) => {
     setEditingItem(items[index]);
     setEditingIndex(index);
@@ -61,7 +64,6 @@ function App() {
   // Update Item
   const handleUpdate = (updatedItem) => {
     const updatedItems = [...items];
-
     updatedItems[editingIndex] = updatedItem;
 
     setItems(updatedItems);
@@ -70,30 +72,25 @@ function App() {
     setEditingIndex(null);
   };
 
-  // Cancel Editing
   const handleCancelEdit = () => {
     setEditingItem(null);
     setEditingIndex(null);
   };
 
-  // Today's Date
   const today = new Date();
 
-  // Expiring Soon
   const expiringSoon = items.filter((item) => {
     const expiryDate = new Date(item.expiry);
-    const diffDays =
+    const diff =
       (expiryDate - today) / (1000 * 60 * 60 * 24);
 
-    return diffDays >= 0 && diffDays <= 7;
+    return diff >= 0 && diff <= 7;
   }).length;
 
-  // Expired
   const expiredItems = items.filter(
     (item) => new Date(item.expiry) < today
   ).length;
 
-  // Search + Filter
   const filteredItems = items.filter((item) => {
     const matchesSearch = item.name
       .toLowerCase()
@@ -106,12 +103,22 @@ function App() {
     return matchesSearch && matchesCategory;
   });
 
-  
-    return (
-    <div className="app">
+  return (
+    <div
+      className="app"
+      style={{
+        background: darkMode ? "#121212" : "#f5f5f5",
+        color: darkMode ? "#fff" : "#000",
+        minHeight: "100vh",
+        transition: "0.3s",
+      }}
+    >
       <HeroSection />
 
-      <ThemeToggle />
+      <ThemeToggle
+        darkMode={darkMode}
+        setDarkMode={setDarkMode}
+      />
 
       <AddItemForm
         onAdd={handleAddItem}
@@ -153,6 +160,7 @@ function App() {
         items={filteredItems}
         onDelete={handleDelete}
         onEdit={handleEdit}
+        darkMode={darkMode}
       />
 
       {editingItem && (

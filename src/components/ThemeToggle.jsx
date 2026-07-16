@@ -1,23 +1,7 @@
-import { useState } from "react";
-
-function ThemeToggle() {
-  const [darkMode, setDarkMode] = useState(false);
-
-  const toggleTheme = () => {
-    setDarkMode(!darkMode);
-
-    if (!darkMode) {
-      document.body.style.background = "#1e1e1e";
-      document.body.style.color = "#ffffff";
-    } else {
-      document.body.style.background = "#f4f4f4";
-      document.body.style.color = "#000000";
-    }
-  };
-
+function ThemeToggle({ darkMode, setDarkMode }) {
   return (
     <button
-      onClick={toggleTheme}
+      onClick={() => setDarkMode(!darkMode)}
       style={{
         padding: "10px 18px",
         border: "none",
